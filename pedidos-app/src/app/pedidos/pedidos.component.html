@@ -1,0 +1,70 @@
+<main class="pagina">
+  <section class="cabecalho">
+    <div>
+      <p class="subtitulo">Acompanhamento</p>
+      <h1>Consulta de Pedidos</h1>
+    </div>
+
+    <label class="filtro">
+      Status
+      <select [(ngModel)]="statusSelecionado" (change)="consultar()">
+        <option *ngFor="let status of statusDisponiveis" [value]="status">
+          {{ status || 'Todos' }}
+        </option>
+      </select>
+    </label>
+  </section>
+
+  <p *ngIf="mensagemErro" class="alerta">{{ mensagemErro }}</p>
+
+  <section class="conteudo">
+    <article class="card lista">
+      <div class="linha titulo">
+        <span>Pedido</span>
+        <span>Cliente</span>
+        <span>Status</span>
+        <span>Total</span>
+      </div>
+
+      <button
+        type="button"
+        class="linha item"
+        *ngFor="let pedido of pedidos"
+        [class.selecionado]="pedidoSelecionado?.id === pedido.id"
+        (click)="selecionar(pedido)">
+        <span>#{{ pedido.id }}</span>
+        <span>{{ pedido.clienteNome }}</span>
+        <span><strong class="status">{{ pedido.status }}</strong></span>
+        <span>{{ pedido.total | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</span>
+      </button>
+
+      <p class="vazio" *ngIf="!carregando && pedidos.length === 0">Nenhum pedido encontrado.</p>
+      <p class="vazio" *ngIf="carregando">Consultando pedidos...</p>
+    </article>
+
+    <aside class="card detalhe">
+      <ng-container *ngIf="pedidoSelecionado; else semSelecao">
+        <p class="subtitulo">Pedido #{{ pedidoSelecionado.id }}</p>
+        <h2>{{ pedidoSelecionado.clienteNome }}</h2>
+        <p class="metadados">{{ pedidoSelecionado.status }} • {{ pedidoSelecionado.criadoEm }}</p>
+
+        <div class="item-detalhe" *ngFor="let item of pedidoSelecionado.itens">
+          <div>
+            <strong>{{ item.produtoNome }}</strong>
+            <p>{{ item.quantidade }} x {{ item.precoUnitario | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</p>
+          </div>
+          <span>{{ item.subtotal | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</span>
+        </div>
+
+        <div class="total">
+          <span>Total</span>
+          <strong>{{ pedidoSelecionado.total | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</strong>
+        </div>
+      </ng-container>
+
+      <ng-template #semSelecao>
+        <p class="vazio">Selecione um pedido para visualizar os detalhes.</p>
+      </ng-template>
+    </aside>
+  </section>
+</main>
